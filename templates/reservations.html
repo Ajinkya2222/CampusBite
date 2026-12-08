@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My orders — CampusBite{% endblock %}
+{% block content %}
+<div class="container page-wrap">
+  <div class="welcome-line"><div><span class="eyebrow">YOUR FOOD, YOUR TIME</span><h1>My orders</h1><p class="muted mb-0">Keep track of pickups and find your token when it's time to eat.</p></div><a href="{{ url_for('view_menu') }}" class="btn btn-coral"><i class="fa-solid fa-plus me-2"></i>Order food</a></div>
+  <section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">ORDER HISTORY</span><h2>Reservations and pickup tokens</h2></div><span class="soft-chip">{{ reservations|length }} total</span></div>
+    {% if reservations %}
+      <div class="order-list">
+      {% for res in reservations %}
+        <article class="reservation-card">
+          <div class="reservation-token"><span class="eyebrow">PICKUP TOKEN</span><strong>{{ res.token }}</strong><small>{{ res.created_at.strftime('%d %b %Y') }}</small></div>
+          <div class="reservation-details"><h3>{{ res.meal.name }}</h3><p class="muted mb-2">{{ res.quantity }} serving{{ 's' if res.quantity != 1 else '' }} · Pickup {{ res.pickup_time.strftime('%d %b · %I:%M %p') }}</p><strong class="reservation-total">₹{{ '%.2f'|format(res.meal.price * res.quantity) }}</strong></div>
+          <div class="reservation-actions"><span class="status-pill {{ 'pending' if res.status in ['pending','confirmed'] else '' }}">{{ res.status|replace('_',' ') }}</span>{% if res.status in ['pending','confirmed'] %}<form method="POST" action="{{ url_for('cancel_reservation', reservation_id=res.id) }}"><button class="btn btn-outline-coral btn-sm" type="submit" onclick="return confirm('Cancel this reservation?')"><i class="fa-regular fa-circle-xmark me-1"></i> Cancel</button></form>{% endif %}</div>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}<div class="empty-state"><i class="fa-solid fa-ticket d-block"></i><strong>No orders yet</strong><p class="small mb-3 mt-2">Your next favourite meal is waiting.</p><a href="{{ url_for('view_menu') }}" class="btn btn-coral">Explore the menu</a></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
